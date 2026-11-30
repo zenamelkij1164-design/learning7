@@ -3,49 +3,181 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Галерея изображений — задание 7</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Галерея изображений</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .gallery {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .slider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .arrow {
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: #ffffff;
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s ease, opacity 0.2s ease;
+        }
+
+        .arrow:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        .arrow:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .viewport {
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+
+        .track {
+            display: flex;
+            transition: transform 0.3s ease;
+            will-change: transform;
+        }
+
+        .slide {
+            flex: 0 0 33.3333%;
+            padding: 8px;
+        }
+
+        .slide img {
+            display: block;
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .pager {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pager-text {
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: #3b82f6;
+        }
+
+        @media (max-width: 600px) {
+            .slide {
+                flex-basis: 100%;
+            }
+
+            .slide img {
+                height: 220px;
+            }
+
+            .slider {
+                gap: 8px;
+            }
+
+            .arrow {
+                width: 38px;
+                height: 38px;
+                font-size: 20px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <main class="page">
+    <main class="gallery">
         <h1>Галерея изображений</h1>
 
-        <section class="gallery" id="gallery" aria-label="Галерея изображений">
-            <div class="gallery__viewport" id="galleryViewport">
-                <div class="gallery__track" id="galleryTrack">
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 1" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 2" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 3" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 4" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 5" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 6" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 7" width="600" height="400">
-                    </figure>
-                    <figure class="gallery__item">
-                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&n=13" alt="Изображение 8" width="600" height="400">
-                    </figure>
+        <div class="slider">
+            <button type="button" id="prev" class="arrow" aria-label="Предыдущая страница">←</button>
+
+            <div class="viewport">
+                <div class="track" id="track">
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 1">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 2">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 3">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 4">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 5">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 6">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 7">
+                    </div>
+                    <div class="slide">
+                        <img src="https://avatars.mds.yandex.net/i?id=a283abc3bae72ce7ab9987b6dee9ae04d1fe76c2-10702414-images-thumbs&amp;n=13" alt="Изображение 8">
+                    </div>
                 </div>
             </div>
 
-            <button class="gallery__arrow gallery__arrow--prev" id="prevButton" type="button" aria-label="Предыдущая страница">←</button>
-            <button class="gallery__arrow gallery__arrow--next" id="nextButton" type="button" aria-label="Следующая страница">→</button>
+            <button type="button" id="next" class="arrow" aria-label="Следующая страница">→</button>
+        </div>
 
-            <div class="gallery__pager" id="pager" aria-label="Страницы галереи"></div>
-            <p class="gallery__status" id="status" aria-live="polite"></p>
-        </section>
+        <div class="pager" aria-live="polite">
+            <span id="pager-text" class="pager-text"></span>
+            <div id="dots" class="dots"></div>
+        </div>
     </main>
 
     <script src="script.js"></script>
