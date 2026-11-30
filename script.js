@@ -1,168 +1,143 @@
-/*jslint browser: true, devel: true */
+/*jslint browser: true, for: true */
 /*global window, document */
 
 (function () {
     "use strict";
 
-    var gallery,
-        viewport,
-        track,
+    var track,
         prevButton,
         nextButton,
-        pager,
-        status,
-        items,
-        page = 0,
-        pageCount = 0,
-        visible = 3;
+        pagerText,
+        dotsContainer,
+        slides,
+        currentPage = 0,
+        slidesPerView = 3,
+        totalPages = 1;
 
-    function getVisibleCount() {
-        if (window.matchMedia("(max-width: 640px)").matches) {
-            return 1;
-        }
-        return 3;
+    function getSlidesPerView() {
+        return window.innerWidth <= 600 ? 1 : 3;
     }
 
-    function getGap() {
-        var gap = window.getComputedStyle(track).gap;
-        var value = parseFloat(gap);
-
-        if (isNaN(value)) {
-            return 0;
-        }
-        return value;
+    function getTotalPages() {
+        return Math.ceil(slides.length / slidesPerView);
     }
 
-    function renderPager() {
+    function updateTrack() {
+        track.style.transform = "translateX(-" + (currentPage * 100) + "%)";
+    }
+
+    function updateArrows() {
+        prevButton.disabled = currentPage === 0;
+        nextButton.disabled = currentPage >= totalPages - 1;
+    }
+
+    function buildDots() {
         var i,
-            button;
+            dot;
 
-        pager.textContent = "";
+        dotsContainer.innerHTML = "";
 
-        for (i = 0; i < pageCount; i += 1) {
-            button = document.createElement("button");
-            button.type = "button";
-            button.className = "gallery__dot";
-            button.setAttribute("data-page", String(i));
-            button.setAttribute("aria-label", "Перейти на страницу " + (i + 1));
-            pager.appendChild(button);
+        for (i = 0; i < totalPages; i += 1) {
+            dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "dot";
+            dot.setAttribute("data-page", i);
+            dot.setAttribute("aria-label", "Страница " + (i + 1));
+            dotsContainer.appendChild(dot);
         }
     }
 
-    function updatePagerState() {
-        var dots = pager.querySelectorAll(".gallery__dot"),
-            i;
+    function updatePager() {
+        var i,
+            dot;
 
-        for (i = 0; i < dots.length; i += 1) {
-            if (i === page) {
-                dots[i].classList.add("is-active");
-                dots[i].setAttribute("aria-current", "true");
+        pagerText.textContent = "Страница " + (currentPage + 1) + " из " + totalPages;
+
+        for (i = 0; i < dotsContainer.children.length; i += 1) {
+            dot = dotsContainer.children[i];
+
+            if (i === currentPage) {
+                dot.className = "dot active";
             } else {
-                dots[i].classList.remove("is-active");
-                dots[i].removeAttribute("aria-current");
+                dot.className = "dot";
             }
         }
-
-        status.textContent = "Страница " + (page + 1) + " из " + pageCount;
-        prevButton.disabled = (page === 0);
-        nextButton.disabled = (page === pageCount - 1);
     }
 
     function render() {
-        var itemWidth,
-            gap,
-            step,
-            shift;
-
-        gallery.style.setProperty("--visible", String(visible));
-        itemWidth = items[0].getBoundingClientRect().width;
-        gap = getGap();
-        step = visible * (itemWidth + gap);
-        shift = page * step;
-
-        track.style.transform = "translateX(" + (-shift) + "px)";
-        updatePagerState();
+        updateTrack();
+        updateArrows();
+        updatePager();
     }
 
-    function goTo(nextPage) {
-        if (nextPage < 0) {
-            nextPage = 0;
-        }
-        if (nextPage > pageCount - 1) {
-            nextPage = pageCount - 1;
-        }
-        if (nextPage !== page) {
-            page = nextPage;
-            render();
-        }
-    }
+    function recalc() {
+        var newSlidesPerView = getSlidesPerView();
 
-    function handlePrevClick() {
-        goTo(page - 1);
-    }
+        if (newSlidesPerView !== slidesPerView) {
+            slidesPerView = newSlidesPerView;
+            totalPages = getTotalPages();
 
-    function handleNextClick() {
-        goTo(page + 1);
-    }
-
-    function handlePagerClick(event) {
-        var target = event.target;
-
-        while (target && target !== pager) {
-            if (target.classList && target.classList.contains("gallery__dot")) {
-                goTo(parseInt(target.getAttribute("data-page"), 10));
-                return;
+            if (currentPage >= totalPages) {
+                currentPage = totalPages - 1;
             }
-            target = target.parentNode;
-        }
-    }
 
-    function handleResize() {
-        var newVisible = getVisibleCount();
-        var newPageCount = Math.ceil(items.length / newVisible);
+            if (currentPage < 0) {
+                currentPage = 0;
+            }
 
-        visible = newVisible;
-        pageCount = newPageCount;
-
-        if (page > pageCount - 1) {
-            page = pageCount - 1;
+            buildDots();
         }
 
-        renderPager();
         render();
     }
 
     function init() {
-        gallery = document.getElementById("gallery");
-        viewport = document.getElementById("galleryViewport");
-        track = document.getElementById("galleryTrack");
-        prevButton = document.getElementById("prevButton");
-        nextButton = document.getElementById("nextButton");
-        pager = document.getElementById("pager");
-        status = document.getElementById("status");
+        track = document.getElementById("track");
+        prevButton = document.getElementById("prev");
+        nextButton = document.getElementById("next");
+        pagerText = document.getElementById("pager-text");
+        dotsContainer = document.getElementById("dots");
 
-        if (!gallery || !viewport || !track || !prevButton || !nextButton ||
-                !pager || !status) {
+        if (!track || !prevButton || !nextButton || !pagerText || !dotsContainer) {
             return;
         }
 
-        items = track.children;
+        slides = track.getElementsByClassName("slide");
 
-        if (items.length === 0) {
+        if (slides.length === 0) {
             return;
         }
 
-        visible = getVisibleCount();
-        pageCount = Math.ceil(items.length / visible);
-        page = 0;
+        slidesPerView = getSlidesPerView();
+        totalPages = getTotalPages();
 
-        renderPager();
+        buildDots();
         render();
 
-        prevButton.addEventListener("click", handlePrevClick);
-        nextButton.addEventListener("click", handleNextClick);
-        pager.addEventListener("click", handlePagerClick);
-        window.addEventListener("resize", handleResize);
+        prevButton.addEventListener("click", function () {
+            if (currentPage > 0) {
+                currentPage = currentPage - 1;
+                render();
+            }
+        });
+
+        nextButton.addEventListener("click", function () {
+            if (currentPage < totalPages - 1) {
+                currentPage = currentPage + 1;
+                render();
+            }
+        });
+
+        dotsContainer.addEventListener("click", function (event) {
+            var target = event.target;
+
+            if (target.className.indexOf("dot") !== -1 && target.getAttribute("data-page") !== null) {
+                currentPage = parseInt(target.getAttribute("data-page"), 10);
+                render();
+            }
+        });
+
+        window.addEventListener("resize", recalc);
     }
 
     window.addEventListener("DOMContentLoaded", init);
